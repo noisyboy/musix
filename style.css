@@ -23,6 +23,29 @@ body[data-weather="clear"] {
     --ui-accent-bright: rgb(255, 228, 128);
 }
 
+@media (max-width: 600px) {
+    .scene-hud-top {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+    .scene-hud-bottom {
+        bottom: 8px;
+        left: 10px;
+        gap: 2px;
+    }
+    #live-clock {
+        font-size: 20px;
+        line-height: 1.05;
+    }
+    #live-date,
+    #scene-weather {
+        font-size: 10px;
+    }
+}
+
+
+
+
 body[data-weather="rain"] .weather-background-layer,
 body[data-weather="storm"] .weather-background-layer {
     filter: grayscale(0.75) contrast(1.3) brightness(0.58) blur(2px);
@@ -254,14 +277,13 @@ body::after {
 }
 
 #pixel-scene {
-    position: absolute;
-    inset: 0;
     width: 100%;
     height: 100%;
+    min-height: 220px;
+    object-fit: cover;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    z-index: 0;
 }
+
 
 .scene-hud {
     position: relative;
