@@ -1,141 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest.json">
-    <script src="main.js" defer></script>
-<meta name="theme-color" content="#121212">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icon-192.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadmium ---Music-Player</title>
+    <title>Cadmium --- Pixel Deck Player</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#263147">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
- 
+    <script type="module" src="./main.js"></script>
 </head>
-<body>
+<body data-weather="rain">
 
     <main class="player-shell">
-    <div class="glass-card" id="main-card">
-        <section class="clock-panel" aria-label="Current time">
-            <span class="clock-label">LOCAL TIME</span>
-            <time id="live-clock" class="live-clock">00:00:00</time>
-            <span id="live-date" class="live-date">Loading date</span>
-        </section>
+        <div class="pixel-bezel" id="main-card">
+            <div class="glass-card">
 
-        <!-- 3-Slide Swipeable Viewport -->
-        <div class="carousel-viewport" id="carousel">
-            
-            <!-- Slide 0 (Left): Synced Auto-scrolling Lyrics -->
-            <div class="carousel-slide">
-                <div class="lyrics-container" id="lyrics-container">
-                    <div id="lyrics-content" style="opacity: 0.6;">Swipe here when song starts playing...</div>
+                <!-- Deck Stage: Left Volume Rail | 3-Slide Carousel | Right Shuffle/Loop Rail -->
+                <div class="deck-stage">
+                    <section class="volume-rail" aria-label="Volume control">
+                        <span class="rail-label" id="volume-value">70%</span>
+                        <div class="volume-fader" id="volume-fader" style="--vol: 70%;" role="presentation">
+                            <div class="volume-fader-track">
+                                <div class="volume-fader-fill"></div>
+                                <div class="volume-fader-thumb"></div>
+                            </div>
+                        </div>
+                        <input id="volume-slider" class="volume-slider vertical" type="range" min="0" max="100" value="70" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
+                        <svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12z"/>
+                        </svg>
+                    </section>
+
+                    <div class="stage-center">
+                        <div class="carousel-viewport" id="carousel">
+
+                            <!-- Slide 0 (Left): Synced Auto-scrolling Lyrics -->
+                            <div class="carousel-slide">
+                                <div class="lyrics-container" id="lyrics-container">
+                                    <div id="lyrics-content" style="opacity: 0.6;">Swipe here when song starts playing...</div>
+                                </div>
+                            </div>
+
+                            <!-- Slide 1 (Center): Weather-Reactive Pixel Scene + HUD -->
+                            <div class="carousel-slide" id="album-art-container">
+                                <canvas id="pixel-scene" width="160" height="160" aria-hidden="true"></canvas>
+                                <div class="scene-hud">
+                                    <div class="scene-hud-top">
+                                        <span class="scene-city" id="scene-city">LOCAL</span>
+                                        <span class="scene-temp" id="scene-temp">--°</span>
+                                    </div>
+                                    <div class="scene-hud-bottom">
+                                        <time id="live-clock" class="live-clock">00:00:00</time>
+                                        <span id="live-date" class="live-date">Loading date</span>
+                                        <span class="scene-weather" id="scene-weather">RAIN</span>
+                                    </div>
+                                </div>
+                                <div class="art-glass-overlay" aria-hidden="true"></div>
+                            </div>
+
+                            <!-- Slide 2 (Right): Playlist Drawer -->
+                            <div class="carousel-slide">
+                                <div class="playlist-drawer">
+                                    <div class="playlist-drawer-title">Select Playlist</div>
+                                    <form class="custom-playlist-form" id="custom-playlist-form">
+                                        <input id="custom-playlist-input" type="text" inputmode="url" autocomplete="off" placeholder="Paste YouTube playlist URL" aria-label="YouTube playlist URL or ID">
+                                        <button type="submit" aria-label="Add playlist" title="Add playlist">+</button>
+                                    </form>
+                                    <div class="playlist-feedback" id="playlist-feedback" role="status" aria-live="polite"></div>
+                                    <div id="custom-playlists"></div>
+                                    <div id="default-playlists">
+                                        <div class="playlist-row" data-playlist-id="PLJkOl8HwYL9E">
+                                            <button class="playlist-chip playlist-select active" type="button" data-playlist-key="default">Hindi-Indi</button>
+                                            <button class="playlist-remove" type="button" aria-label="Remove Hindi-Indi playlist" title="Remove playlist" data-remove-playlist="PLJkOl8HwYL9E" data-default="true">x</button>
+                                        </div>
+                                        <div class="playlist-row" data-playlist-id="PLxA687tYuMWgEVasBziZoZ1Bk7JLnu-Rf">
+                                            <button class="playlist-chip playlist-select" type="button" data-playlist-key="hiphop_classics">Hip Hop Classics</button>
+                                            <button class="playlist-remove" type="button" aria-label="Remove Hip Hop Classics playlist" title="Remove playlist" data-remove-playlist="PLxA687tYuMWgEVasBziZoZ1Bk7JLnu-Rf" data-default="true">x</button>
+                                        </div>
+                                        <div class="playlist-row" data-playlist-id="PLTu5Y9SG5tGys9gUErycyqW9sD77qkfkv">
+                                            <button class="playlist-chip playlist-select" type="button" data-playlist-key="violin_classics">Violin Classics</button>
+                                            <button class="playlist-remove" type="button" aria-label="Remove Violin Classics playlist" title="Remove playlist" data-remove-playlist="PLTu5Y9SG5tGys9gUErycyqW9sD77qkfkv" data-default="true">x</button>
+                                        </div>
+                                        <div class="playlist-row" data-playlist-id="PLOzDu-MXXLliO9fBNZOQTBDddoA3FzZUo">
+                                            <button class="playlist-chip playlist-select" type="button" data-playlist-key="lofi_chill">Lofi Chillhop</button>
+                                            <button class="playlist-remove" type="button" aria-label="Remove Lofi Chillhop playlist" title="Remove playlist" data-remove-playlist="PLOzDu-MXXLliO9fBNZOQTBDddoA3FzZUo" data-default="true">x</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="carousel-dots">
+                            <div class="dot" id="dot-0"></div>
+                            <div class="dot active" id="dot-1"></div>
+                            <div class="dot" id="dot-2"></div>
+                        </div>
+                    </div>
+
+                    <aside class="mode-rail" aria-label="Playback modes">
+                        <button class="icon-btn rail-btn" id="btn-landscape" type="button" aria-label="Switch landscape biome" title="Switch landscape (mountains)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6.5-9 4.5 6 2.5-3.3L21 19H3z"/></svg>
+                        </button>
+                        <button class="icon-btn rail-btn" id="btn-shuffle" type="button" aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle playlist">
+                            <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+                        </button>
+                        <button class="icon-btn rail-btn" id="btn-loop" type="button" aria-label="Change repeat mode" aria-pressed="false" title="Change repeat mode">
+                            <svg id="icon-loop" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                            <svg id="icon-loop-one" viewBox="0 0 24 24" style="display: none;"><path d="M13 15V9h-1l-2 1.5v1.25l2-1.5h1V15h1zm-1-11V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                        </button>
+                    </aside>
                 </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-container">
+                    <span id="current-time">0:00</span>
+                    <div class="progress-bar-bg pixel-timeline" id="progress-bg" role="slider" tabindex="0" aria-label="Seek through track" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">
+                        <div class="timeline-bars" id="timeline-bars" aria-hidden="true"></div>
+                        <div class="progress-bar-fill" id="progress-fill"></div>
+                        <div class="playhead-icon" id="playhead-icon" aria-hidden="true"></div>
+                    </div>
+                    <span id="total-time">0:00</span>
+                </div>
+
+                <!-- Transport Strip: Mini Thumb + Title + EQ + Prev/Play/Next -->
+                <div class="transport-strip">
+                    <div class="mini-art-slot" id="mini-art-slot" aria-hidden="true">♪</div>
+                    <div class="track-info">
+                        <h2 class="track-title" id="track-title">Loading Playlist...</h2>
+                        <p class="track-artist">YouTube Audio Stream</p>
+                    </div>
+                    <div class="playback-controls">
+                        <button class="icon-btn" id="btn-prev" type="button" aria-label="Previous track" title="Previous track">
+                            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                        </button>
+                        <button class="icon-btn play-pause-btn" id="play-pause-btn" type="button" aria-label="Play or pause" title="Play or pause">
+                            <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+                        <button class="icon-btn" id="btn-next" type="button" aria-label="Next track" title="Next track">
+                            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
             </div>
-
-            <!-- Slide 1 (Center): Album Art Thumbnail -->
-            <div class="carousel-slide" id="album-art-container">
-                <svg viewBox="0 0 24 24">
-                    <path d="M9 18V5l12-2v13M9 9l12-2M9 18c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3zm12-2c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <div class="art-glass-overlay" aria-hidden="true"></div>
-            </div>
-
-            <!-- Slide 2 (Right): Playlist Drawer -->
-            <div class="carousel-slide">
-     <!-- Slide 3 (Right): Direct Video Queues -->
-<div class="playlist-drawer">
-    <div class="playlist-drawer-title">Select Playlist</div>
-    <form class="custom-playlist-form" onsubmit="return addCustomPlaylist(event)">
-        <input id="custom-playlist-input" type="text" inputmode="url" autocomplete="off" placeholder="Paste YouTube playlist URL" aria-label="YouTube playlist URL or ID">
-        <button type="submit" aria-label="Add playlist" title="Add playlist">+</button>
-    </form>
-    <div class="playlist-feedback" id="playlist-feedback" role="status" aria-live="polite"></div>
-    <div id="custom-playlists"></div>
-    <div id="default-playlists">
-        <div class="playlist-row" data-playlist-id="PLJkOl8HwYL9E">
-            <button class="playlist-chip playlist-select active" type="button" onclick="switchPlaylist(MUSIC_DB.default, this)">Hindi-Indi</button>
-            <button class="playlist-remove" type="button" aria-label="Remove Hindi-Indi playlist" title="Remove playlist" onclick="removePlaylist('PLJkOl8HwYL9E', true)">x</button>
         </div>
-        <div class="playlist-row" data-playlist-id="PLxA687tYuMWgEVasBziZoZ1Bk7JLnu-Rf">
-            <button class="playlist-chip playlist-select" type="button" onclick="switchPlaylist(MUSIC_DB.hiphop_classics, this)">Hip Hop Classics</button>
-            <button class="playlist-remove" type="button" aria-label="Remove Hip Hop Classics playlist" title="Remove playlist" onclick="removePlaylist('PLxA687tYuMWgEVasBziZoZ1Bk7JLnu-Rf', true)">x</button>
-        </div>
-        <div class="playlist-row" data-playlist-id="PLTu5Y9SG5tGys9gUErycyqW9sD77qkfkv">
-            <button class="playlist-chip playlist-select" type="button" onclick="switchPlaylist(MUSIC_DB.violin_classics, this)">Violin Classics</button>
-            <button class="playlist-remove" type="button" aria-label="Remove Violin Classics playlist" title="Remove playlist" onclick="removePlaylist('PLTu5Y9SG5tGys9gUErycyqW9sD77qkfkv', true)">x</button>
-        </div>
-        <div class="playlist-row" data-playlist-id="PLOzDu-MXXLliO9fBNZOQTBDddoA3FzZUo">
-            <button class="playlist-chip playlist-select" type="button" onclick="switchPlaylist(MUSIC_DB.lofi_chill, this)">Lofi Chillhop</button>
-            <button class="playlist-remove" type="button" aria-label="Remove Lofi Chillhop playlist" title="Remove playlist" onclick="removePlaylist('PLOzDu-MXXLliO9fBNZOQTBDddoA3FzZUo', true)">x</button>
-        </div>
-    </div>
-</div>
-            </div>
-
-        </div>
-
-        <!-- Carousel Indicators -->
-        <div class="carousel-dots">
-            <div class="dot" id="dot-0"></div>
-            <div class="dot active" id="dot-1"></div>
-            <div class="dot" id="dot-2"></div>
-        </div>
-
-        <!-- Track Info -->
-        <div class="track-info">
-            <h2 class="track-title" id="track-title">Loading Playlist...</h2>
-            <p class="track-artist">YouTube Audio Stream</p>
-        </div>
-
-        <!-- Progress -->
-        <div class="progress-container">
-            <span id="current-time">0:00</span>
-            <div class="progress-bar-bg" id="progress-bg" role="slider" tabindex="0" aria-label="Seek through track" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">
-                <div class="progress-bar-fill" id="progress-fill"></div>
-            </div>
-            <span id="total-time">0:00</span>
-        </div>
-
-        <!-- Playback Controls -->
-        <div class="playback-controls">
-            <button class="icon-btn" id="btn-shuffle" type="button" aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle playlist" onclick="toggleShuffle()">
-                <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-            </button>
-            
-            <button class="icon-btn" type="button" aria-label="Previous track" title="Previous track" onclick="player.previousVideo()">
-                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-            </button>
-            
-            <button class="icon-btn play-pause-btn" id="play-pause-btn" type="button" aria-label="Play or pause" title="Play or pause" onclick="togglePlayPause()">
-                <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-            </button>
-            
-            <button class="icon-btn" type="button" aria-label="Next track" title="Next track" onclick="player.nextVideo()">
-                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-            </button>
-
-            <button class="icon-btn" id="btn-loop" type="button" aria-label="Change repeat mode" aria-pressed="false" title="Change repeat mode" onclick="toggleLoop()">
-                <svg id="icon-loop" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
-                <svg id="icon-loop-one" viewBox="0 0 24 24" style="display: none;"><path d="M13 15V9h-1l-2 1.5v1.25l2-1.5h1V15h1zm-1-11V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
-            </button>
-        </div>
-    </div>
-
-    <section class="volume-panel" aria-label="Volume control">
-        <svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12zm0-8.5v2.07A7 7 0 0 1 16.5 18.43V20.5c3.15-1.08 5.5-4.08 5.5-7.5s-2.35-6.42-5.5-7.5z"/>
-        </svg>
-        <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
-        <output id="volume-value" class="volume-value" for="volume-slider">70%</output>
-    </section>
     </main>
 
     <div id="player-container"></div>
-
-    <script>
-
-    </script>
 </body>
 </html>
