@@ -1,9 +1,9 @@
 // --- MUSIC & PLAYER UI MODULE ---
 const MUSIC_DB = {
-    default: 'PLJkOl8HwYL9E',
+    hindi: 'PLJkOl8HwYL9E',
     hiphop_classics: 'PLxA687tYuMWgEVasBziZoZ1Bk7JLnu-Rf',
     violin_classics: 'PLTu5Y9SG5tGys9gUErycyqW9sD77qkfkv',
-    lofi_chill: 'PLOzDu-MXXLliO9fBNZOQTBDddoA3FzZUo'
+    default: 'PLOzDu-MXXLliO9fBNZOQTBDddoA3FzZUo'
 };
 
 const LYRICS_OFFSET = 0.2;
